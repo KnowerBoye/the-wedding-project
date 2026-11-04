@@ -147,6 +147,9 @@ body { overflow-x: clip; }
 .venue__time { margin: 0.4rem 0 0; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.1em; color: var(--navy); }
 .venue__name { margin: 0; font-size: 1.15rem; }
 .venue__area { margin: 0 0 1.4rem; font-style: italic; color: var(--ink-soft); }
+.venue__rsvp { margin: 1rem 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+.venue__rsvp a { color: var(--navy); font-weight: 600; white-space: nowrap; text-decoration: none; }
+.venue__rsvp a:hover { text-decoration: underline; }
 
 /* ---------- Programme timeline ---------- */
 .timeline { --rule: 1; position: relative; list-style: none; margin: 1.6rem 0 0; padding: 0; }
@@ -230,6 +233,22 @@ body { overflow-x: clip; }
 
 .gifts__message { margin: 0.25rem auto 1rem; max-width: 20rem; }
 .gifts__table { margin: 0 0 1.4rem; font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase; }
+
+/* Mobile money instructions */
+.momo { margin: 0.25rem auto 1.4rem; max-width: 22rem; text-align: left; }
+.momo__intro { margin: 0 0 1rem; text-align: center; font-size: 0.95rem; opacity: .92; }
+.momo__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.momo__card {
+  padding: 0.9rem 1.1rem; border: 1px solid rgba(255, 255, 255, .28); border-radius: 0.6rem;
+  background: rgba(255, 255, 255, .06);
+}
+.momo__provider {
+  display: block; margin-bottom: 0.5rem; font-size: 0.72rem; letter-spacing: 0.22em;
+  text-transform: uppercase; font-weight: 600; opacity: .85;
+}
+.momo__row { display: flex; gap: 0.6rem; margin: 0.15rem 0; font-size: 0.95rem; }
+.momo__label { flex: 0 0 4.2rem; opacity: .7; }
+.momo__value { font-weight: 600; }
 .closing__lead { margin: 3rem 0 0; font-size: 0.75rem; letter-spacing: 0.26em; text-transform: uppercase; opacity: .9; }
 
 /* ---------- Footer ---------- */

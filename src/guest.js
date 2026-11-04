@@ -1,45 +1,43 @@
-// Resolves ?i=<token> to { name } from /i/<token>.json.
-// No token → null (plain visit). Unknown token or network failure → a generic
-// guest, so a mistyped invite still gets the opening rather than an error.
-const TOKEN = /^[A-Za-z0-9_-]{8,64}$/;
+// The invitation is personalised by one link parameter:
+//   ?i=<Name>  → a special invite, greeted by name ("Dear Ama,").
+//   no ?i=     → a normal invite, greeted as "Dear Friend".
+// Both get the same flow — the opening, the RSVP and the replay link. The name
+// only changes the words, never which features show.
 
-export function inviteToken() {
-  return new URLSearchParams(location.search).get('i');
+// The ?i= value as a display name: trimmed, single-spaced. Missing or empty → null,
+// which the site reads as a normal "Dear Friend" invite.
+function rawName() {
+  const raw = new URLSearchParams(location.search).get('i');
+  if (raw === null) return null;
+  const name = raw.trim().replace(/\s+/g, ' ');
+  return name || null;
 }
 
-// First-open bookkeeping, per token. Storage may be unavailable (private
-// mode, blocked site data); then the opening simply plays every time.
-const openedKey = (token) => `deeroy26:opened:${token}`;
+export function resolveGuest() {
+  const name = rawName();
+  return { name: name ? name.slice(0, 80) : null, known: Boolean(name) };
+}
 
-export function shouldPlayIntro(token) {
+// First-open bookkeeping, keyed by the invite name so a named guest and an
+// unnamed visitor are each shown the opening once (unnamed visitors share the
+// '_friend' key). Storage may be unavailable (private mode); then it plays every time.
+const openedKey = () => `deeroy26:opened:${rawName() || '_friend'}`;
+
+export function shouldPlayIntro() {
   if (new URLSearchParams(location.search).get('replay') === '1') return true;
-  try { return !localStorage.getItem(openedKey(token)); } catch { return true; }
+  try { return !localStorage.getItem(openedKey()); } catch { return true; }
 }
 
-export function markIntroSeen(token) {
-  try { localStorage.setItem(openedKey(token), new Date().toISOString()); } catch { /* ignore */ }
+export function markIntroSeen() {
+  try { localStorage.setItem(openedKey(), new Date().toISOString()); } catch { /* ignore */ }
 }
 
-// Link to watch the opening again: same invite, with replay=1.
-export function replayUrl(token) {
+// Link to watch the opening again: this same invite, with replay=1.
+export function replayUrl() {
   const url = new URL(location.href);
-  url.searchParams.set('i', token);
+  const name = rawName();
+  if (name) url.searchParams.set('i', name); else url.searchParams.delete('i');
   url.searchParams.set('replay', '1');
   url.hash = '';
   return url.toString();
-}
-
-export async function resolveGuest(token) {
-  if (token === null) return null;
-  const generic = { name: null, known: false };
-  if (!TOKEN.test(token)) return generic;
-  try {
-    const res = await fetch(`${import.meta.env.BASE_URL}i/${token}.json`, { cache: 'no-cache' });
-    if (!res.ok) return generic;
-    const data = await res.json();
-    const name = typeof data.name === 'string' ? data.name.trim().slice(0, 80) : null;
-    return { name: name || null, known: Boolean(name) };
-  } catch {
-    return generic;
-  }
 }

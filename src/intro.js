@@ -93,7 +93,7 @@ export function runIntro({ guest, names, initials, date, reducedMotion, replyBod
   window.scrollTo(0, 0);
 
   // Copy
-  $('intro-dear').textContent = guest?.name ? `Dear ${guest.name},` : 'Dear guest,';
+  $('intro-dear').textContent = guest?.name ? `Dear ${guest.name},` : 'Dear Friend,';
   $('intro-for').textContent = guest?.name ? `For ${guest.name}` : '';
   $('intro-names').textContent = names;
   $('seal-1').textContent = initials[0];
@@ -234,6 +234,13 @@ export function runIntro({ guest, names, initials, date, reducedMotion, replyBod
   stage.addEventListener('click', open);
   $('intro-continue').addEventListener('click', toReply);
   $('intro-enter').addEventListener('click', close);
+  // A completed RSVP (new or updated) enters the celebration on its own, after a
+  // beat so the "thank you" is seen. Only while the reply side is actually showing.
+  document.addEventListener('rsvp:sent', (e) => {
+    if (e.detail?.fresh && state === 'reply' && !intro.hidden) {
+      setTimeout(() => { if (state === 'reply' && !intro.hidden) close(); }, 1100);
+    }
+  });
   $('intro-skip')?.addEventListener('click', close); // Skip may be removed from the markup
   intro.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 }

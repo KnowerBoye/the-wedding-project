@@ -73,14 +73,14 @@ async function prepare(file, type) {
   return { blob, type: 'image/jpeg', width, height };
 }
 
-export function initUploads({ token }) {
+export function initUploads() {
   if (!hasStorage) {
     $('uploads-soon').hidden = false;
     return;
   }
   const input = $('uploads-input');
   const list = $('uploads-list');
-  const owner = ownerId(token);
+  const owner = ownerId();
   $('uploads-ready').hidden = false;
 
   const pocket = $('uploads-ready');
@@ -171,7 +171,6 @@ export function initUploads({ token }) {
         status: 'pending',
         originalName: item.file.name.slice(0, 200),
         createdAt: fs.serverTimestamp(),
-        ...(owner === token ? { token } : {}),
         ...(Number.isInteger(item.prepared.width) ? { width: item.prepared.width, height: item.prepared.height } : {}),
       };
       await withTimeout(fs.setDoc(fs.doc(db, 'photos', item.id), record), 20000);

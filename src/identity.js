@@ -1,5 +1,5 @@
-// Who is submitting: the invite token when there is one, otherwise a random
-// id kept in this browser, so resubmitting updates rather than duplicates.
+// Who is submitting: a random id kept in this browser, so resubmitting updates
+// rather than duplicates. (Invites no longer carry a stable per-guest token.)
 const ANON_KEY = 'deeroy26:anon';
 
 export function randomId(bytes = 12) {
@@ -14,8 +14,7 @@ export function uuid() {
 }
 
 let sessionAnon = null;
-export function ownerId(token) {
-  if (token && /^[A-Za-z0-9_-]{8,64}$/.test(token)) return token;
+export function ownerId() {
   try {
     let id = localStorage.getItem(ANON_KEY);
     if (!id) { id = `anon-${randomId()}`; localStorage.setItem(ANON_KEY, id); }

@@ -54,7 +54,7 @@ export function renderSite(w, guest) {
     $('footer-tag').textContent = w.couple.hashtag || '';
   });
 
-  safely('greeting', () => { if (guest?.name) $('greeting').textContent = `Dear ${guest.name},`; });
+  safely('greeting', () => { $('greeting').textContent = guest?.name ? `Dear ${guest.name},` : 'Dear Friend,'; });
 
   safely('scripture', () => {
     if (!w.scripture?.text) return;
@@ -148,6 +148,29 @@ function renderVenue(w) {
   $('venue-map').href = v.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   const pending = $('venue-pending'); // optional "pin coming soon" note
   if (pending) pending.hidden = Boolean(v.mapUrl || hasGps);
+
+  // RSVP contact, shown under the location button when a name and number are given.
+  const c = w.rsvp?.contact;
+  const box = $('venue-contact');
+  if (box && c?.name && c?.phone) {
+    $('venue-contact-name').textContent = c.name;
+    const link = $('venue-contact-phone');
+    link.textContent = formatPhone(c.phone);
+    link.href = `tel:${telHref(c.phone)}`;
+    box.hidden = false;
+  }
+}
+
+// Space a Ghana mobile for display (0591298467 → 059 129 8467); other shapes pass through.
+function formatPhone(raw) {
+  const d = String(raw).replace(/\s+/g, '');
+  return /^0\d{9}$/.test(d) ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : raw;
+}
+
+// tel: value — a local 0xxxxxxxxx becomes +233xxxxxxxxx so it dials from anywhere.
+function telHref(raw) {
+  const d = String(raw).replace(/[^\d+]/g, '');
+  return /^0\d{9}$/.test(d) ? `+233${d.slice(1)}` : d;
 }
 
 function renderTimeline(programme) {
@@ -176,6 +199,27 @@ function renderGifts(g) {
   if (!g) return;
   $('gifts-message').textContent = g.message || '';
   $('gifts-table').hidden = !g.giftTable;
+
+  // Mobile money instructions, shown when at least one account is given.
+  const accounts = g.mobileMoney?.accounts || [];
+  if (accounts.length) {
+    $('gifts-momo-intro').textContent = g.mobileMoney.intro || '';
+    const list = $('gifts-momo-list');
+    accounts.forEach((acc) => {
+      const li = el('li', 'momo__card');
+      li.appendChild(el('span', 'momo__provider', acc.provider));
+      const row = (label, value) => {
+        const p = el('p', 'momo__row');
+        p.append(el('span', 'momo__label', label), el('span', 'momo__value', value));
+        return p;
+      };
+      if (acc.number) li.appendChild(row('Number', acc.number));
+      if (acc.name) li.appendChild(row('Name', acc.name));
+      list.appendChild(li);
+    });
+    $('gifts-momo').hidden = false;
+  }
+
   const d = g.digital;
   if (d?.enabled && d.url) {
     if ($('gifts-digital')) $('gifts-digital').hidden = true;

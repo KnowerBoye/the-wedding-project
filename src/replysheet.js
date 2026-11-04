@@ -42,12 +42,17 @@ export function initReplySheet() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) close(); });
 
   // Once a reply exists, the page prompt says so.
-  const reflect = ({ name, attending }) => {
-    $('rsvp-prompt').textContent = attending === false
-      ? `Thank you${name ? `, ${name}` : ''}. We have your reply.`
-      : `Thank you${name ? `, ${name}` : ''}. We have your RSVP.`;
+  const reflect = ({ attending }) => {
+    $('rsvp-prompt').textContent = attending === 'no'
+      ? 'Thank you. We have your reply.'
+      : 'Thank you. We have your RSVP.';
     openBtn.textContent = 'View or change your RSVP';
   };
-  document.addEventListener('rsvp:sent', (e) => reflect(e.detail));
+  document.addEventListener('rsvp:sent', (e) => {
+    reflect(e.detail);
+    // A just-sent reply closes the sheet on its own, after a beat so the
+    // "thank you" is seen. (No-op when the form is in the invitation instead.)
+    if (e.detail?.fresh) setTimeout(close, 1100);
+  });
   return { reflect };
 }

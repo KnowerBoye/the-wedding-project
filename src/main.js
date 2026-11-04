@@ -1,7 +1,7 @@
 // Styles are linked from index.html (src/styles/index.css) so they apply before first paint.
 
 import wedding from '../content/wedding.json';
-import { inviteToken, resolveGuest, shouldPlayIntro, markIntroSeen, replayUrl } from './guest.js';
+import { resolveGuest, shouldPlayIntro, markIntroSeen, replayUrl } from './guest.js';
 import { renderSite, startCountdown, ceremonyStart, longDate, rsvpOpen } from './site.js';
 import { initRsvp } from './rsvp.js';
 import { initReplySheet } from './replysheet.js';
@@ -17,31 +17,26 @@ async function entrances() {
 }
 
 async function boot() {
-  const token = inviteToken();
-  const guest = await resolveGuest(token);
+  const guest = resolveGuest();
 
   renderSite(wedding, guest);
   startCountdown(ceremonyStart(wedding));
-  // RSVP belongs to the invitation: invite links only, and gone from the
-  // wedding day on, when the site is the day's programme.
-  const rsvp = token !== null && rsvpOpen(wedding);
+  // The opening and the RSVP are part of every invitation now, named or not;
+  // the RSVP still disappears from the wedding day on, when the site becomes
+  // the day's programme.
+  const rsvp = rsvpOpen(wedding);
   if (rsvp) {
     document.getElementById('rsvp').hidden = false;
     initReplySheet(); // listens for rsvp:sent, so it goes first
-    initRsvp({ token, guest });
+    initRsvp({ guest });
   }
-  initUploads({ token });
-
-  if (token === null) {
-    entrances();
-    return;
-  }
+  initUploads();
 
   const replay = document.getElementById('replay');
-  replay.href = replayUrl(token);
+  replay.href = replayUrl();
   replay.hidden = false;
 
-  if (!shouldPlayIntro(token)) {
+  if (!shouldPlayIntro()) {
     entrances();
     return;
   }
@@ -63,7 +58,7 @@ async function boot() {
     replyBody: rsvp ? document.getElementById('rsvp-body') : null,
     // The hero settles while the card is still lifting away; scroll positions
     // are re-measured once the page is unlocked.
-    onLeave: () => { markIntroSeen(token); entrances(); },
+    onLeave: () => { markIntroSeen(); entrances(); },
     onDone: () => entrancesModule?.refresh(),
   });
 }

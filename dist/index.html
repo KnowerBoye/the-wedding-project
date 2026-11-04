@@ -15,9 +15,11 @@
     (function () {
       var q = new URLSearchParams(location.search);
       var t = q.get('i');
-      if (t === null) return;
+      // Every visit gets the opening — named (?i=Name) or not. Keyed by the
+      // invite name, with unnamed visitors sharing the '_friend' key.
+      var name = (t || '').trim().replace(/\s+/g, ' ') || '_friend';
       // The opening plays on the first visit per invite only (or when replay=1).
-      try { if (q.get('replay') !== '1' && localStorage.getItem('deeroy26:opened:' + t)) return; } catch (e) { /* no storage: play it */ }
+      try { if (q.get('replay') !== '1' && localStorage.getItem('deeroy26:opened:' + name)) return; } catch (e) { /* no storage: play it */ }
       document.documentElement.classList.add('has-invite');
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'image'; l.href = 'img/envelope-emboss.webp'; l.fetchPriority = 'high';
@@ -29,13 +31,13 @@
     })();
   </script>
   <link rel="preload" as="image" href="img/paper-cream.webp" />
-  <script type="module" crossorigin src="./assets/index-CdRzUQw3.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CfOeD19M.css">
+  <script type="module" crossorigin src="./assets/index-5BSoztuN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-n53AZ3sb.css">
 </head>
 <body>
   <a class="skip-link" href="#site">Skip to the wedding details</a>
 
-  <!-- ========== Invitation opening (invite links only) ========== -->
+  <!-- ========== Invitation opening (every visit, first time only) ========== -->
   <div class="intro" id="intro" aria-label="Your invitation" role="dialog" aria-modal="true">
     <!-- <button class="intro__skip" id="intro-skip" type="button">Skip</button> -->
 
@@ -45,7 +47,7 @@
         <i class="intro__frame" aria-hidden="true"></i>
         <div class="intro__card-shade" id="intro-shade"></div>
         <div class="intro__copy" id="intro-copy">
-          <p class="intro__dear" id="intro-dear">Dear guest,</p>
+          <p class="intro__dear" id="intro-dear">Dear Friend,</p>
           <h1 class="intro__headline" aria-label="You're cordially invited">
             <span class="intro__caps" data-split>You’re</span>
             <span class="intro__script" data-split>cordially</span>
@@ -107,7 +109,7 @@
 
       <!-- Greeting, scripture, monogram -->
       <section class="paper sheet" data-enter="lay" aria-labelledby="h-married">
-        <p class="greeting" id="greeting">Dear friends,</p>
+        <p class="greeting" id="greeting">Dear Friend,</p>
         <blockquote class="scripture" id="scripture" hidden>
           <p id="scripture-text"></p>
           <cite id="scripture-ref"></cite>
@@ -130,19 +132,10 @@
         <div class="rsvp__body" id="rsvp-body">
         <p class="rsvp__intro" id="rsvp-intro"></p>
         <form class="rsvp__card" id="rsvp-form" novalidate hidden>
-          <label class="field">
-            <span class="field__label">Your name</span>
-            <input class="field__input" id="rsvp-name" name="name" type="text" autocomplete="name" maxlength="80" required />
-          </label>
-          <label class="field">
-            <span class="field__label">Phone number</span>
-            <input class="field__input" id="rsvp-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 123 4567" maxlength="20" required aria-describedby="rsvp-phone-hint" />
-            <span class="field__hint" id="rsvp-phone-hint">Ghana number, e.g. 024 123 4567 or +233 24 123 4567</span>
-          </label>
           <fieldset class="choice" id="rsvp-attending">
             <legend class="field__label">Will you attend?</legend>
             <label class="choice__option"><input type="radio" name="attending" value="yes" required /><span>Yes, joyfully</span></label>
-            <label class="choice__option"><input type="radio" name="attending" value="no" /><span>Regretfully, no</span></label>
+            <label class="choice__option"><input type="radio" name="attending" value="zoom" /><span>Via Zoom</span></label>
           </fieldset>
           <p class="form-status" id="rsvp-status" role="status" aria-live="polite"></p>
           <button class="pill pill--burgundy" id="rsvp-submit" type="submit">Send RSVP</button>
@@ -190,7 +183,10 @@
         <p class="venue__name" id="venue-name"></p>
         <p class="venue__area" id="venue-area"></p>
         <a class="pill pill--burgundy" id="venue-map" target="_blank" rel="noopener">View location</a>
-
+        <p class="venue__rsvp" id="venue-contact" hidden>
+          To RSVP, call <span id="venue-contact-name"></span>
+          <a id="venue-contact-phone" rel="nofollow"></a>
+        </p>
       </section>
 
       <!-- Programme -->
@@ -232,8 +228,12 @@
         <h2 class="caps-heading caps-heading--light" id="h-gifts">Gifts</h2>
         <p class="gifts__message" id="gifts-message"></p>
         <p class="gifts__table" id="gifts-table" hidden><span class="icon icon--light icon--sm" data-icon="envelope"></span> Gift table at the venue</p>
+        <div class="momo" id="gifts-momo" hidden>
+          <p class="momo__intro" id="gifts-momo-intro"></p>
+          <ul class="momo__list" id="gifts-momo-list"></ul>
+        </div>
         <!-- <button class="pill pill--outline-light" id="gifts-digital" type="button" disabled>Cash gift · coming soon</button> -->
-        <a class="pill pill--outline-light" id="gifts-digital-link" target="_blank" rel="noopener" >Send a cash gift</a>
+        <a class="pill pill--outline-light" id="gifts-digital-link" target="_blank" rel="noopener" hidden>Send a cash gift</a>
 
         <p class="closing__lead">We look forward to celebrating with you</p>
       </section>
