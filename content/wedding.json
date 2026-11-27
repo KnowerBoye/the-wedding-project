@@ -34,13 +34,20 @@
   },
   "venue": {
     "name": "Kingdom Hall of Jehovah's Witnesses, Kasoa",
-    "area": "Human Rights Road, Kasoa",
+    "area": "Opposite Kasoa MTTD Police Station",
     "gps": {
       "lat": 5.5340009,
       "lng": -0.4326241
     },
     "mapUrl": "https://maps.app.goo.gl/C8KC2LzyDzrRZ9yB8",
     "_note": "mapUrl is the couple's Google Maps pin (Kingdom Hall, Human Rights Rd, Kasoa); gps is read from it and used as a fallback."
+  },
+  "zoom": {
+    "url": "https://jworg.zoom.us/j/84974552352",
+    "meetingId": "849 7455 2352",
+    "passcode": "112558",
+    "bannerText": "Click here to join via Zoom",
+    "_note": "Shown in the ceremony card, and as a banner pinned to the top of the page once the programme scrolls into view. Set url to null to hide both."
   },
   "programme": [
     {
@@ -86,6 +93,8 @@
     "Couple",
     "Chairman and wife",
     "Speaker and wife",
+    "Officiater and wife",
+    "Marriage Officiaters",
     "Bride's parents",
     "Groom's parents",
     "Both parents",
@@ -96,7 +105,7 @@
     "Bride's friends",
     "Groom's friends",
     "West Ofaakor",
-    "Gomoa Bewadze",
+    "Bewadze Fante",
     "Bridesmaids",
     "Groomsmen"
   ],
@@ -104,13 +113,19 @@
     "Excessive expressions of joy, such as shouting \"ayeforoo\", \"dondoo\" or other slogans, are not encouraged during the entire programme."
   ],
   "rsvp": {
-    "intro": "Kindly let us know whether you can join us in person, over Zoom, or with your regrets. You may also RSVP by call or text to Mr. Okyere on 0591298467.",
+    "intro": "Kindly let us know whether you can join us in person or over Zoom. You may also RSVP by call or text to Mr. Okyere on 0591298467 or Mr. Ato Kuma on +233 54 200 9063.",
     "closesOn": null,
-    "contact": {
-      "name": "Mr. Okyere",
-      "phone": "0591298467"
-    },
-    "_note": "Shown until the start of closesOn (YYYY-MM-DD, Accra time); null means the wedding day. Only the attendance choice (yes/no/zoom) goes to Firestore `rsvps`, one per browser."
+    "_note": "Shown until the start of closesOn (YYYY-MM-DD, Accra time); null means the wedding day. Only the attendance choice (yes/no/zoom) goes to Firestore `rsvps`, one per browser.",
+    "contacts": [
+      {
+        "name": "Mr. Okyere",
+        "phone": "0591298467"
+      },
+      {
+        "name": "Mr. Ato Kuma",
+        "phone": "+233542009063"
+      }
+    ]
   },
   "gifts": {
     "message": "If you would like to give a gift, we are most grateful. There is a gift table section for that.",

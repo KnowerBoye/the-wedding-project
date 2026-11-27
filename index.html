@@ -91,6 +91,12 @@
     </button>
   </div>
 
+  <!-- Zoom banner: pinned to the top once the programme scrolls into view -->
+  <a class="zoom-banner" id="zoom-banner" target="_blank" rel="noopener" hidden aria-hidden="true" tabindex="-1">
+    <span class="zoom-banner__text" id="zoom-banner-text">Click here to join via Zoom</span>
+    <span class="zoom-banner__pass" id="zoom-banner-pass"></span>
+  </a>
+
   <!-- ========== Main site: one long sheet of paper ========== -->
   <main class="site" id="site" tabindex="-1">
     <div class="column">
@@ -183,9 +189,13 @@
         <p class="venue__name" id="venue-name"></p>
         <p class="venue__area" id="venue-area"></p>
         <a class="pill pill--burgundy" id="venue-map" target="_blank" rel="noopener">View location</a>
+        <div class="zoom-card" id="zoom-card" hidden>
+          <p class="zoom-card__lead">Joining from afar? The ceremony is also on Zoom.</p>
+          <a class="pill pill--navy-outline" id="zoom-link" target="_blank" rel="noopener">Join via Zoom</a>
+          <p class="zoom-card__meta"><span id="zoom-id-row">Meeting ID <b id="zoom-id"></b></span> <span id="zoom-pass-row">· Passcode <b id="zoom-pass"></b></span></p>
+        </div>
         <p class="venue__rsvp" id="venue-contact" hidden>
-          To RSVP, call <span id="venue-contact-name"></span>
-          <a id="venue-contact-phone" rel="nofollow"></a>
+          To RSVP, call <span id="venue-contact-list"></span>
         </p>
       </section>
 

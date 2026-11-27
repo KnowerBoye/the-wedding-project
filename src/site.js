@@ -87,6 +87,7 @@ export function renderSite(w, guest) {
   });
 
   safely('venue', () => renderVenue(w));
+  safely('zoom', () => renderZoom(w));
   safely('programme', () => renderTimeline(w.programme || []));
 
   safely('dress code', () => {
@@ -149,16 +150,59 @@ function renderVenue(w) {
   const pending = $('venue-pending'); // optional "pin coming soon" note
   if (pending) pending.hidden = Boolean(v.mapUrl || hasGps);
 
-  // RSVP contact, shown under the location button when a name and number are given.
-  const c = w.rsvp?.contact;
+  // RSVP contacts, shown under the location button when a name and number are given.
+  const contacts = (w.rsvp?.contacts || (w.rsvp?.contact ? [w.rsvp.contact] : [])).filter((c) => c?.name && c?.phone);
   const box = $('venue-contact');
-  if (box && c?.name && c?.phone) {
-    $('venue-contact-name').textContent = c.name;
-    const link = $('venue-contact-phone');
-    link.textContent = formatPhone(c.phone);
-    link.href = `tel:${telHref(c.phone)}`;
+  if (box && contacts.length) {
+    const list = $('venue-contact-list');
+    contacts.forEach((c, i) => {
+      if (i) list.append(i === contacts.length - 1 ? ' or ' : ', ');
+      const link = el('a', null, formatPhone(c.phone));
+      link.href = `tel:${telHref(c.phone)}`;
+      link.rel = 'nofollow';
+      list.append(`${c.name} `, link);
+    });
     box.hidden = false;
   }
+}
+
+// Zoom: a card in the ceremony section, plus a banner pinned to the top of the
+// page once the programme scrolls into view (and while it stays at or above it).
+function renderZoom(w) {
+  const z = w.zoom;
+  if (!z?.url) return;
+  $('zoom-link').href = z.url;
+  if (z.meetingId) $('zoom-id').textContent = z.meetingId; else $('zoom-id-row').hidden = true;
+  if (z.passcode) $('zoom-pass').textContent = z.passcode; else $('zoom-pass-row').hidden = true;
+  $('zoom-card').hidden = false;
+
+  const banner = $('zoom-banner');
+  const programme = $('h-programme')?.closest('section');
+  if (!banner || !programme) return;
+  banner.href = z.url;
+  if (z.bannerText) $('zoom-banner-text').textContent = z.bannerText;
+  if (z.passcode) $('zoom-banner-pass').textContent = `Passcode ${z.passcode}`;
+  banner.hidden = false;
+
+  let shown = false;
+  const update = () => {
+    const show = !document.documentElement.classList.contains('has-invite') &&
+      programme.getBoundingClientRect().top < innerHeight * 0.75;
+    if (show === shown) return;
+    shown = show;
+    banner.classList.toggle('is-shown', show);
+    banner.setAttribute('aria-hidden', String(!show));
+    banner.tabIndex = show ? 0 : -1;
+  };
+  let queued = false;
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  update();
 }
 
 // Space a Ghana mobile for display (0591298467 → 059 129 8467); other shapes pass through.
